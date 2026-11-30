@@ -1,0 +1,62 @@
+rules_version = '2';
+// =====================================================================
+// 🥏 얼티미트 긍정 피드백 웹앱 - Firestore 보안 규칙
+//  Firebase 콘솔 → Firestore Database → 규칙 탭에 통째로 붙여 넣고 [게시]
+//  ※ 교사 계정 이메일(gydnjshw@naver.com)이 이미 들어가 있어요 - 그대로 붙여 넣고 [게시]만 누르면 돼요
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isTeacher() {
+      return request.auth != null
+        && request.auth.token.email.lower() == 'gydnjshw@naver.com';
+    }
+    function cfgPath() { return /databases/$(database)/documents/uf_settings/config; }
+    // 교사가 '학생 제출 허용'을 끄면 학생 쓰기가 막힘
+    function isOpen() { return !exists(cfgPath()) || get(cfgPath()).data.get('open', true) != false; }
+    function validSid(s) { return s is string && s.matches('^[1-3][0-9]{4}$'); }
+    function validName(n) { return n is string && n.size() >= 2 && n.size() <= 10; }
+
+    // 설정: 누구나 읽기, 교사만 쓰기
+    match /uf_settings/{docId} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+
+    // 학생 명단: 처음 입장할 때 자동 등록, 팀만 바꿀 수 있음(이름은 못 바꿈)
+    match /uf_students/{sid} {
+      allow read: if true;
+      allow create: if validSid(sid)
+        && request.resource.data.keys().hasOnly(['name','team','grade','cls','no','createdAt','updatedAt'])
+        && validName(request.resource.data.name)
+        && request.resource.data.team is string && request.resource.data.team.size() <= 20;
+      allow update: if isTeacher()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['team','updatedAt'])
+            && request.resource.data.team is string && request.resource.data.team.size() <= 20);
+      allow delete: if isTeacher();
+    }
+
+    // 긍정 피드백: 새로 쓰기만 가능, 고치기 불가, 삭제는 교사만
+    //  문서 이름 = 날짜_교시_보낸학번_받은학번  → 같은 경기에서 같은 친구에게 두 번 못 보냄
+    match /uf_feedbacks/{fid} {
+      allow read: if true;
+      allow create: if isOpen()
+        && request.resource.data.keys().hasOnly(['date','period','fromId','fromName','toId','toName','areas','text','createdAt'])
+        && fid == request.resource.data.date + '_' + request.resource.data.period + '_'
+                  + request.resource.data.fromId + '_' + request.resource.data.toId
+        && request.resource.data.date is string && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.period is string && request.resource.data.period.matches('^[0-9]{1,2}$')
+        && validSid(request.resource.data.fromId) && validSid(request.resource.data.toId)
+        && request.resource.data.fromId != request.resource.data.toId
+        // 보낸 학생은 반드시 입장(등록)한 학생이고 이름이 일치해야 함
+        && exists(/databases/$(database)/documents/uf_students/$(request.resource.data.fromId))
+        && get(/databases/$(database)/documents/uf_students/$(request.resource.data.fromId)).data.name == request.resource.data.fromName
+        && validName(request.resource.data.toName)
+        && request.resource.data.areas is list && request.resource.data.areas.size() <= 10
+        && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isTeacher();
+    }
+  }
+}

@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0284c7">
+<title>얼티미트 긍정 피드백</title>
+<style>
+:root{--pri:#0284c7;--pri-d:#075985;--pri-l:#e0f2fe;--acc:#14b8a6;--bg:#f3f7fb;--card:#fff;--line:#dfe6ee;--txt:#14202e;--sub:#5f6b7a;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--txt);touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;padding:16px}
+header .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+header h1{margin:0;font-size:19px;line-height:1.3}
+header p{margin:4px 0 0;font-size:13px;opacity:.95}
+body.tmode header .in,body.tmode .wrap{max-width:1180px}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 4px}
+h3{font-size:15px;margin:0 0 8px}
+label{display:block;font-weight:700;font-size:14.5px;margin:14px 0 6px}
+/* 16px 이상이어야 아이폰에서 입력할 때 화면이 확대되지 않음 */
+input,select,textarea{width:100%;min-height:50px;padding:12px 14px;border:1px solid #cfd8e3;border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--txt);-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:3px solid #bae6fd;border-color:var(--pri)}
+select{padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235f6b7a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 14px center}
+input[type=date]{display:block;line-height:24px;text-align:left}
+input[type=checkbox]{width:22px;height:22px;min-height:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--pri)}
+textarea{min-height:120px;resize:none;line-height:1.6;overflow:hidden}
+.hint{font-size:13px;color:var(--sub);margin:0 0 6px;line-height:1.5}
+.cnt{font-size:12.5px;text-align:right;color:var(--sub);margin-top:5px}
+.cnt.ok{color:var(--ok);font-weight:700}
+button{border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--txt);background:#e9eef4;min-height:46px}
+button:disabled{opacity:.5;cursor:default}
+.btn{background:var(--pri);color:#fff;width:100%;min-height:54px;margin-top:18px;font-size:17px}
+.btn:active{transform:scale(.99)}
+.ghost{background:#e9eef4;padding:10px 14px;font-size:14px;flex-shrink:0}
+.danger{background:var(--badbg);color:var(--bad)}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.modeBtn{flex-shrink:0;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.6);color:#fff;font-size:13px;padding:8px 12px;border-radius:99px;min-height:38px;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+.tab{flex:1;background:#fff;border:1px solid var(--line);color:var(--sub);padding:12px 4px;min-height:50px;font-size:15px}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.me{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badges{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.badge{font-size:13px;padding:7px 12px;border-radius:99px;background:#e9eef4;font-weight:700;color:var(--sub)}
+.badge.done{background:var(--okbg);color:#166534}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:1px solid #cfd8e3;padding:10px 14px;min-height:44px;border-radius:99px;font-size:14.5px;color:var(--sub)}
+.chip.on{background:var(--pri-l);border-color:var(--pri);color:var(--pri-d)}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-child{border-top:0;padding-top:4px}
+.item .h{font-size:13px;color:var(--sub);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.item .h b{color:var(--txt)}
+.item p{margin:4px 0;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:keep-all}
+.tag{display:inline-block;font-size:12px;background:var(--pri-l);color:var(--pri-d);border-radius:6px;padding:3px 8px;margin:0 4px 4px 0;font-weight:700}
+.empty{color:var(--sub);font-size:14.5px;text-align:center;padding:16px 6px;line-height:1.6}
+.notice{background:#fef3c7;color:#92400e;border-radius:12px;padding:11px 13px;font-size:14px;margin-top:12px;line-height:1.5}
+.recv{background:linear-gradient(135deg,#f0f9ff,#fff);border:1px solid #bae6fd;border-radius:14px;padding:13px 15px;margin-bottom:10px}
+.recv .from{font-size:13.5px;color:var(--pri-d);font-weight:700;margin-bottom:6px}
+.recv p{margin:0;font-size:15.5px;line-height:1.6;white-space:pre-wrap}
+.bye{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--sub)}
+.bye button{background:#14202e;color:#fff;flex-shrink:0}
+/* 교사 화면 */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar select{width:auto;min-width:120px}
+.bar .sp{flex:1}
+.switch{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat .k{font-size:13px;color:var(--sub)}
+.stat .v{font-size:24px;font-weight:800;margin-top:2px}
+.stat .v small{font-size:13px;color:var(--sub);font-weight:600}
+.tbl{overflow-x:auto;padding:0}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+th{background:#f6f9fc;font-size:13px;color:var(--sub);font-weight:700}
+td.l{text-align:left}
+tr:hover td{background:#f5fbff}
+.pf{display:inline-block;padding:5px 11px;border-radius:99px;font-weight:800;font-size:13px;white-space:nowrap}
+.pf.ok{background:var(--okbg);color:#166534}
+.pf.no{background:var(--badbg);color:#991b1b}
+.n{font-size:12px;color:var(--ok);font-weight:700}
+.n.bad{color:var(--bad)}
+.rule{font-size:14px;color:var(--sub);line-height:1.8}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:40}
+.mbox{background:#fff;border-radius:18px;max-width:760px;width:100%;padding:20px}
+.mbox h2{font-size:19px}
+.sec{margin-top:18px}
+.sec h4{margin:0 0 8px;font-size:15px;color:var(--pri-d)}
+.it{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+.it .h{font-size:13px;color:var(--sub);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.it p{margin:3px 0;font-size:15px;line-height:1.6;white-space:pre-wrap}
+.sent{background:#f6f9fc;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14.5px;line-height:1.7}
+.mini{padding:6px 10px;font-size:13px;min-height:34px;border-radius:9px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14202e;color:#fff;padding:13px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92%;text-align:center;z-index:60}
+.toast.show{opacity:1}
+.hidden{display:none!important}
+@media (max-width:480px){
+  header h1{font-size:17px}
+  header p{font-size:12.5px}
+  .wrap{padding:12px}
+  .card{padding:14px}
+  .tab{font-size:14px}
+  .bar>*{flex:1 1 auto}
+  .bar .sp{display:none}
+}
+@media (min-width:768px){
+  header{padding:22px 24px 20px}
+  header h1{font-size:23px}
+  header p{font-size:14.5px}
+  .wrap{padding:22px 24px}
+  .card{padding:22px}
+  h2{font-size:19px}
+  label{font-size:15.5px}
+  .hint{font-size:14px}
+  input,select,textarea{font-size:17px;min-height:54px}
+  textarea{min-height:140px}
+  .tab{font-size:16px;min-height:54px}
+  .item p,.recv p{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div>
+    <h1>🥏 플라잉디스크 얼티미트 긍정 피드백</h1>
+    <p id="subTitle">경기가 끝나면 동료의 좋았던 플레이를 짚어 긍정 피드백을 전해요</p>
+  </div>
+  <button id="modeBtn" class="modeBtn hidden" type="button">🔒 교사 모드</button>
+</div></header>
+
+<div class="wrap">
+  <div id="vBoot" class="card"><div class="empty">불러오는 중…</div></div>
+
+  <!-- ================= 학생: 입장 ================= -->
+  <section id="vLogin" class="hidden">
+    <div class="card">
+      <h2>입장하기</h2>
+      <div class="hint">처음 입장하면 자동으로 등록돼요. 학번과 이름을 정확히 입력하세요.</div>
+      <div class="row">
+        <div><label>학번 (5자리)</label><input id="stuId" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" enterkeyhint="next" placeholder="예) 10307"></div>
+        <div><label>이&#8203;름</label><input id="stuNm" type="text" maxlength="10" enterkeyhint="next" placeholder="예) 홍길동"></div>
+      </div>
+      <div class="hint" style="margin-top:6px">1학년 3반 7번 → <b>10307</b></div>
+      <label>팀</label>
+      <select id="stuTeam"></select>
+      <button class="btn" id="loginBtn" type="button">입장</button>
+      <div id="closedLogin" class="notice hidden">지금은 제출이 잠겨 있어요. 입장해서 기록 확인만 할 수 있어요.</div>
+    </div>
+  </section>
+
+  <!-- ================= 학생: 메인 ================= -->
+  <section id="vStudent" class="hidden">
+    <div class="card">
+      <div class="me">
+        <div><b id="meName" style="font-size:18px"></b><div class="hint" id="meInfo" style="margin:3px 0 0"></div></div>
+        <button class="ghost" type="button" data-act="logout">나가기</button>
+      </div>
+      <div class="badges" id="badges"></div>
+      <div id="closed" class="notice hidden">지금은 제출이 잠겨 있어요. 기록 확인만 가능해요.</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" type="button" data-t="send">👏 피드백 보내기</button>
+      <button class="tab" type="button" data-t="recv">💌 받은 피드백 <span id="recvCnt"></span></button>
+    </div>
+
+    <div id="t-send">
+      <div class="card">
+        <h2>경기 후 긍정 피드백</h2>
+        <div class="hint" id="fbHint"></div>
+        <div class="row">
+          <div><label>경기 날짜</label><input type="date" id="fDate"></div>
+          <div><label>교시</label><select id="fPeriod"></select></div>
+        </div>
+        <label>받는 친구</label>
+        <select id="fTo"></select>
+        <div id="manualTo" class="row hidden" style="margin-top:8px">
+          <div><input id="fToId" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="친구 학번"></div>
+          <div><input id="fToName" type="text" maxlength="10" placeholder="친구 이&#8203;름"></div>
+        </div>
+        <label>피드백 영역 <span style="font-weight:400;color:var(--sub);font-size:13px">(여러 개 선택 가능)</span></label>
+        <div class="chips" id="fAreas"></div>
+        <label>피드백 내용</label>
+        <div class="hint">언제, 어떤 장면에서, 무엇이 좋았는지 구체적으로</div>
+        <textarea id="fText" maxlength="500" placeholder="예) 2쿼터에 수비가 붙어 있는데도 빈 공간으로 컷을 들어가 줘서 내가 쉽게 패스할 수 있었어. 덕분에 점수를 냈어!"></textarea>
+        <div class="cnt" id="cF"></div>
+        <button class="btn" id="fBtn" type="button">긍정 피드백 보내기</button>
+      </div>
+      <div class="card">
+        <h2>내가 보낸 긍정 피드백</h2>
+        <div id="sentList"></div>
+      </div>
+    </div>
+
+    <div id="t-recv" class="hidden">
+      <div class="card">
+        <h2>내가 받은 긍정 피드백</h2>
+        <div class="hint">친구들이 나에게 보낸 긍정 피드백이에요.</div>
+        <div id="recvList" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="card bye">
+      <span>다 썼나요? 다음 친구가 쓸 수 있게 꼭 나가기를 눌러 주세요.</span>
+      <button type="button" data-act="logout">나가기</button>
+    </div>
+  </section>
+
+  <!-- ================= 교사: 로그인 ================= -->
+  <section id="vTLogin" class="hidden">
+    <div class="card" style="max-width:420px;margin:30px auto">
+      <h2>교사 로그인</h2>
+      <div class="hint">Firebase에 만든 교사 계정의 비밀번호를 입력하세요.</div>
+      <label>비밀번호</label>
+      <input id="tPw" type="password" inputmode="numeric" enterkeyhint="go">
+      <button class="btn" id="tLoginBtn" type="button">로그인</button>
+    </div>
+  </section>
+
+  <!-- ================= 교사: 메인 ================= -->
+  <section id="vTeacher" class="hidden">
+    <div class="card bar">
+      <select id="tCls"></select>
+      <select id="tTeam"></select>
+      <select id="tFlt"><option value="">전체 학생</option><option value="no">미충족 학생만</option></select>
+      <span class="sp"></span>
+      <label class="switch"><input type="checkbox" id="tOpen"> 학생 제출 허용</label>
+    </div>
+    <div class="card bar">
+      <button type="button" id="xlsBtn">⬇ 엑셀 다운로드</button>
+      <button type="button" id="copyBtn">📋 과세특 복사</button>
+      <button type="button" id="setBtn">⚙️ 설정</button>
+      <span class="sp"></span>
+      <button type="button" class="ghost" id="tLogoutBtn">교사 로그아웃</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="card tbl">
+      <table>
+        <thead><tr><th>학번</th><th>이름</th><th>팀</th><th>보낸 피드백<br>(인정/기준)</th><th>받은<br>피드백</th><th>판정</th><th>상세</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="card"><h3>평가 기준</h3><div class="rule" id="ruleBox"></div></div>
+  </section>
+</div>
+
+<!-- 상세 보기 -->
+<div id="mDetail" class="modal hidden"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div id="dHead"></div><button type="button" data-close>닫기</button></div>
+  <div id="dBody"></div>
+</div></div>
+
+<!-- 설정 -->
+<div id="mSet" class="modal hidden"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>설정</h2><button type="button" data-close>닫기</button></div>
+  <label>팀 목록 <span style="font-weight:400;color:var(--sub);font-size:13px">(쉼표로 구분)</span></label>
+  <input id="sTeams" type="text">
+  <div class="row">
+    <div><label>피드백 최소 글자 수</label><input id="sMin" type="text" inputmode="numeric"></div>
+    <div><label>충족 기준 횟수</label><input id="sGoal" type="text" inputmode="numeric"></div>
+    <div><label>교시 수</label><input id="sPeriods" type="text" inputmode="numeric"></div>
+  </div>
+  <label>과세특 문장 (충족한 학생에게 사용)</label>
+  <textarea id="sSentence" style="min-height:110px"></textarea>
+  <button class="btn" type="button" id="sSave">저장</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import * as CONF from './firebase-config.js';
+const { firebaseConfig, TEACHER_EMAIL } = CONF;
+// Firebase 비밀번호는 6자 이상이어야 해서, 교사가 입력한 비밀번호 뒤에 이 글자를 붙여 로그인함
+const PW_SUFFIX = CONF.TEACHER_PW_SUFFIX || '';
+
+/* ───────── 기본값 (교사 화면 ⚙️ 설정에서 바꿀 수 있음) ───────── */
+const DEFAULTS = {
+  open: true,
+  teams: ['남1팀','남2팀','남3팀','여1팀','여2팀','여3팀'],
+  minChars: 10,
+  goal: 2,
+  periods: 7,
+  sentence: '플라잉디스크 얼티미트 경기 후 동료의 구체적인 플레이 장면을 짚어 긍정적인 피드백을 전하며, 서로를 존중하는 스피릿 오브 더 게임을 실천하고 팀의 협력 분위기를 이끎.'
+};
+const AREAS = ['던지기·패스','캐치','컷(빈 공간 움직임)','수비·마크','스피릿(정정당당)','소통·콜','격려·태도','성장·노력'];
+const C = { settings:'uf_settings', students:'uf_students', feedbacks:'uf_feedbacks' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const len = s => String(s || '').replace(/\s/g,'').length;
+const ns = s => String(s || '').replace(/\s/g,'');
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800); }
+function today(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function when(date, period){
+  if(!date) return '';
+  const [y,m,d] = String(date).split('-');
+  return `${+m}/${+d}(${'일월화수목금토'[new Date(+y,+m-1,+d).getDay()]}) ${period ? period+'교시' : ''}`.trim();
+}
+function parseSid(sid){
+  if(!/^[1-3]\d{4}$/.test(sid)) return null;
+  const grade = sid[0], cls = String(parseInt(sid.slice(1,3),10)), no = String(parseInt(sid.slice(3),10));
+  if(+cls < 1 || +no < 1) return null;
+  return { grade, cls, no };
+}
+const clsLabel = p => p ? `${p.grade}-${p.cls}` : '-';
+function errText(e){
+  const code = e && e.code || '';
+  if(code.includes('permission-denied')) return CFG.open ? '저장 권한이 없어요. 잠시 후 다시 시도하거나 선생님께 말씀하세요.' : '지금은 제출이 잠겨 있어요.';
+  if(code.includes('unavailable') || code.includes('network')) return '인터넷 연결이 불안정해요. 잠시 후 다시 눌러 주세요.';
+  return (e && e.message) || String(e);
+}
+function show(view){
+  ['vBoot','vLogin','vStudent','vTLogin','vTeacher'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+  document.body.classList.toggle('tmode', view === 'vTeacher');
+  window.scrollTo(0,0);
+}
+
+/* ───────── 자동완성(이전 사람이 쓴 내용) 막기 ─────────
+   form 태그를 쓰지 않고, 칸마다 매번 다른 name·autocomplete 값을 붙이면
+   브라우저가 이전 입력 기록을 목록으로 띄우지 않아요. */
+function harden(el){
+  if(el.type === 'checkbox') return;
+  const tok = 'f' + Math.random().toString(36).slice(2,10);
+  el.setAttribute('name', tok);
+  el.setAttribute('autocomplete', el.type === 'password' ? 'current-password' : (el.type === 'date' ? 'off' : tok));
+  el.setAttribute('autocorrect','off'); el.setAttribute('autocapitalize','off'); el.setAttribute('spellcheck','false');
+  el.setAttribute('data-lpignore','true'); el.setAttribute('data-form-type','other');
+}
+const hardenAll = () => document.querySelectorAll('#vLogin input, #vStudent input, #vStudent textarea').forEach(harden);
+function autoGrow(el){ el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }
+const growAll = () => document.querySelectorAll('textarea').forEach(t => { if(t.offsetParent) autoGrow(t); });
+document.querySelectorAll('textarea').forEach(t => t.addEventListener('input', () => autoGrow(t)));
+['stuId','fToId'].forEach(id => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,5); }));
+
+/* ───────── Firebase 연결 ───────── */
+let db, auth;
+let CFG = { ...DEFAULTS };
+let ME = null, SENT = [], RECV = [], MATES = [], unsubs = [];
+let T = { students: [], feedbacks: [], unsubs: [] };
+let mode = 'student';
+const selAreas = new Set();
+
+if(String(firebaseConfig.apiKey || '').includes('여기에')){
+  $('vBoot').innerHTML = `<div class="notice">⚙️ 아직 Firebase 설정이 안 되어 있어요.<br><b>firebase-config.js</b> 파일에 Firebase 프로젝트 설정값과 교사 이메일을 넣어 주세요.</div>`;
+} else {
+  try{
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    auth = getAuth(app);
+    setPersistence(auth, browserSessionPersistence).catch(()=>{});
+    start();
+  }catch(e){
+    $('vBoot').innerHTML = `<div class="notice">⚠️ Firebase에 연결하지 못했어요.<br>${esc(errText(e))}</div>`;
+  }
+}
+
+function start(){
+  let first = true;
+  onSnapshot(doc(db, C.settings, 'config'), snap => {
+    CFG = { ...DEFAULTS, ...(snap.exists() ? snap.data() : {}) };
+    if(!Array.isArray(CFG.teams) || !CFG.teams.length) CFG.teams = DEFAULTS.teams;
+    applyCfg();
+    if(first){ first = false; $('modeBtn').classList.remove('hidden'); if(mode === 'student') show('vLogin'); }
+  }, e => {
+    $('vBoot').innerHTML = `<div class="notice">⚠️ 데이터를 불러오지 못했어요.<br>${esc(errText(e))}<br><br>Firestore 보안 규칙을 게시했는지 확인해 주세요.</div>`;
+  });
+  onAuthStateChanged(auth, user => {
+    const isT = !!user && String(user.email).toLowerCase() === String(TEACHER_EMAIL).toLowerCase();
+    if(isT){ mode = 'teacher'; enterTeacher(); }
+    else { stopTeacher(); if(mode === 'teacher' && !$('vTeacher').classList.contains('hidden')) show('vTLogin'); }
+  });
+}
+
+function applyCfg(){
+  // 입장 화면 팀 목록
+  const keep = $('stuTeam').value;
+  $('stuTeam').innerHTML = '<option value="">선택</option>' + CFG.teams.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  if(keep && CFG.teams.includes(keep)) $('stuTeam').value = keep;
+  $('closedLogin').classList.toggle('hidden', !!CFG.open);
+  // 교시
+  const kp = $('fPeriod').value;
+  $('fPeriod').innerHTML = '<option value="">선택</option>' + Array.from({length: +CFG.periods || 7}, (_,i) => `<option value="${i+1}">${i+1}교시</option>`).join('');
+  if(kp) $('fPeriod').value = kp;
+  if(ME) renderStudent();
+  if(mode === 'teacher' && T.unsubs.length) renderTeacher();
+}
+
+/* ═════════════════ 학생 ═════════════════ */
+$('fAreas').innerHTML = AREAS.map(a => `<button type="button" class="chip" data-v="${esc(a)}">${esc(a)}</button>`).join('');
+$('fAreas').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if(!c) return;
+  const v = c.dataset.v; selAreas.has(v) ? selAreas.delete(v) : selAreas.add(v);
+  c.classList.toggle('on', selAreas.has(v));
+});
+const updCount = () => { const n = len($('fText').value), m = +CFG.minChars; $('cF').textContent = `${n}자 / 기준 ${m}자 이상 (공백 제외)`; $('cF').classList.toggle('ok', n >= m); };
+$('fText').addEventListener('input', updCount);
+$('fTo').addEventListener('change', () => $('manualTo').classList.toggle('hidden', $('fTo').value !== '__manual'));
+$('stuId').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('stuNm').focus(); } });
+$('stuNm').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('stuTeam').focus(); } });
+$('loginBtn').addEventListener('click', studentLogin);
+$('fBtn').addEventListener('click', sendFeedback);
+document.querySelectorAll('[data-act=logout]').forEach(b => b.addEventListener('click', () => logout(true)));
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.t)));
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.t === name));
+  $('t-send').classList.toggle('hidden', name !== 'send');
+  $('t-recv').classList.toggle('hidden', name !== 'recv');
+  growAll();
+}
+
+async function studentLogin(){
+  const sid = $('stuId').value.trim(), name = $('stuNm').value.trim(), team = $('stuTeam').value;
+  const p = parseSid(sid);
+  if(!p) return toast('학번 5자리를 정확히 입력하세요 (예: 10307)');
+  if(ns(name).length < 2) return toast('이름을 정확히 입력하세요');
+  if(!team) return toast('팀을 선택하세요');
+  if(document.activeElement) document.activeElement.blur();
+  $('loginBtn').disabled = true;
+  try{
+    const ref = doc(db, C.students, sid);
+    const snap = await getDoc(ref);
+    let realName = name;
+    if(snap.exists()){
+      const d = snap.data();
+      if(ns(d.name) !== ns(name)) throw new Error(`${sid}은(는) 이미 다른 이름으로 등록되어 있어요. 학번을 확인하고, 맞다면 선생님께 말씀하세요.`);
+      realName = d.name;
+      if(d.team !== team) await updateDoc(ref, { team, updatedAt: serverTimestamp() });
+    } else {
+      await setDoc(ref, { name, team, grade: p.grade, cls: p.cls, no: p.no, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }
+    ME = { sid, name: realName, team, ...p };
+    $('stuId').value = ''; $('stuNm').value = '';      // 입장 화면에 남기지 않음
+    $('fDate').value = today(); $('fPeriod').value = '';
+    subscribeStudent();
+    show('vStudent'); showTab('send'); renderStudent();
+  }catch(e){ toast(errText(e)); }
+  finally{ $('loginBtn').disabled = false; }
+}
+
+function subscribeStudent(){
+  unsubs.forEach(u => u()); unsubs = [];
+  const by = (a,b) => String(b.date+b.period).localeCompare(String(a.date+a.period)) || ((b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+  unsubs.push(onSnapshot(query(collection(db, C.students), where('grade','==',ME.grade), where('cls','==',ME.cls)), s => {
+    MATES = s.docs.map(d => ({ sid: d.id, ...d.data() })).filter(m => m.sid !== ME.sid);
+    renderStudent();
+  }));
+  unsubs.push(onSnapshot(query(collection(db, C.feedbacks), where('fromId','==',ME.sid)), s => {
+    SENT = s.docs.map(d => ({ id: d.id, ...d.data() })).sort(by); renderStudent();
+  }));
+  unsubs.push(onSnapshot(query(collection(db, C.feedbacks), where('toId','==',ME.sid)), s => {
+    RECV = s.docs.map(d => ({ id: d.id, ...d.data() })).sort(by); renderStudent();
+  }));
+}
+
+function renderStudent(){
+  if(!ME) return;
+  const goal = +CFG.goal, min = +CFG.minChars;
+  const valid = SENT.filter(f => len(f.text) >= min).length;
+  $('meName').textContent = ME.name;
+  $('meInfo').textContent = `${ME.grade}학년 ${ME.cls}반 ${ME.no}번 · ${ME.team}`;
+  $('badges').innerHTML =
+    `<span class="badge ${valid >= goal ? 'done' : ''}">👏 긍정 피드백 ${valid} / ${goal}회 ${valid >= goal ? '✅ 충족' : ''}</span>` +
+    `<span class="badge">💌 받은 피드백 ${RECV.length}개</span>`;
+  $('closed').classList.toggle('hidden', !!CFG.open);
+  $('fBtn').disabled = !CFG.open;
+  $('recvCnt').textContent = RECV.length ? `(${RECV.length})` : '';
+  $('fbHint').textContent = `동료의 좋았던 플레이를 구체적으로 짚어 긍정 피드백을 전해 주세요. 목표는 ${goal}회 이상! (한 경기에서 같은 친구에게는 한 번만)`;
+
+  // 받는 친구: 우리 팀 → 다른 팀
+  const keep = $('fTo').value;
+  const opt = m => `<option value="${esc(m.sid)}">${esc(m.no)}번 ${esc(m.name)}${m.team !== ME.team ? ' (' + esc(m.team) + ')' : ''}</option>`;
+  const byNo = (a,b) => (+a.no) - (+b.no);
+  const mine = MATES.filter(m => m.team === ME.team).sort(byNo), rest = MATES.filter(m => m.team !== ME.team).sort(byNo);
+  $('fTo').innerHTML = '<option value="">선택</option>' +
+    (mine.length ? `<optgroup label="우리 팀">${mine.map(opt).join('')}</optgroup>` : '') +
+    (rest.length ? `<optgroup label="다른 팀">${rest.map(opt).join('')}</optgroup>` : '') +
+    '<option value="__manual">➕ 목록에 없는 친구 (직접 입력)</option>';
+  if(keep) $('fTo').value = keep;
+  $('manualTo').classList.toggle('hidden', $('fTo').value !== '__manual');
+
+  const tags = arr => (arr || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  $('sentList').innerHTML = SENT.length ? SENT.map(f => `
+    <div class="item">
+      <div class="h"><span><b>${esc(f.toName)}</b>에게 · ${esc(when(f.date, f.period))} 경기</span>${len(f.text) < min ? '<span class="n bad">기준 미달</span>' : ''}</div>
+      <div>${tags(f.areas)}</div><p>${esc(f.text)}</p>
+    </div>`).join('') : '<div class="empty">아직 보낸 긍정 피드백이 없어요.<br>오늘 경기에서 빛났던 친구를 떠올려 보세요!</div>';
+  $('recvList').innerHTML = RECV.length ? RECV.map(f => `
+    <div class="recv">
+      <div class="from">💌 ${esc(f.fromName)} · ${esc(when(f.date, f.period))} 경기</div>
+      <div>${tags(f.areas)}</div><p>${esc(f.text)}</p>
+    </div>`).join('') : '<div class="empty">아직 받은 긍정 피드백이 없어요.</div>';
+  updCount();
+}
+
+async function sendFeedback(){
+  if(!ME) return;
+  const date = $('fDate').value, period = $('fPeriod').value, text = $('fText').value.trim();
+  let toId = $('fTo').value, toName = '';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || !period) return toast('경기 날짜와 교시를 선택하세요');
+  if(!toId) return toast('피드백을 보낼 친구를 선택하세요');
+  if(toId === '__manual'){
+    toId = $('fToId').value.trim(); toName = $('fToName').value.trim();
+    if(!parseSid(toId)) return toast('친구 학번 5자리를 정확히 입력하세요');
+    if(ns(toName).length < 2) return toast('친구 이름을 입력하세요');
+  } else {
+    const m = MATES.find(x => x.sid === toId); toName = m ? m.name : '';
+  }
+  if(toId === ME.sid) return toast('자기 자신에게는 보낼 수 없어요');
+  if(!selAreas.size) return toast('피드백 영역을 하나 이상 골라 주세요');
+  if(len(text) < +CFG.minChars) return toast(`조금 더 구체적으로 써 주세요 (공백 제외 ${CFG.minChars}자 이상)`);
+  $('fBtn').disabled = true;
+  try{
+    const id = `${date}_${period}_${ME.sid}_${toId}`;
+    const ref = doc(db, C.feedbacks, id);
+    if((await getDoc(ref)).exists()) throw new Error(`${when(date, period)} 경기에서 이미 ${toName} 친구에게 보냈어요. 다른 친구에게도 보내 볼까요?`);
+    await setDoc(ref, { date, period, fromId: ME.sid, fromName: ME.name, toId, toName, areas: [...selAreas], text, createdAt: serverTimestamp() });
+    $('fText').value = ''; $('fTo').value = ''; $('fToId').value = ''; $('fToName').value = '';
+    selAreas.clear(); document.querySelectorAll('#fAreas .chip').forEach(c => c.classList.remove('on'));
+    $('manualTo').classList.add('hidden'); growAll(); updCount();
+    const n = SENT.filter(f => f.id !== id && len(f.text) >= +CFG.minChars).length + 1, g = +CFG.goal;
+    toast(n >= g ? `긍정 피드백을 보냈어요! 목표 달성 🎉 (${n}회)` : `긍정 피드백을 보냈어요! (${n}/${g}회)`);
+  }catch(e){ toast(errText(e)); }
+  finally{ $('fBtn').disabled = !CFG.open; }
+}
+
+// 나가기: 다음 사람이 쓸 수 있도록 화면을 처음 상태로 완전히 되돌림
+function logout(withToast){
+  unsubs.forEach(u => u()); unsubs = [];
+  ME = null; SENT = []; RECV = []; MATES = [];
+  document.querySelectorAll('#vLogin input, #vStudent input, #vStudent textarea').forEach(el => el.value = '');
+  ['stuTeam','fPeriod','fTo'].forEach(id => $(id).value = '');
+  selAreas.clear(); document.querySelectorAll('#fAreas .chip').forEach(c => c.classList.remove('on'));
+  $('manualTo').classList.add('hidden');
+  ['sentList','recvList','badges'].forEach(id => $(id).innerHTML = '');
+  hardenAll(); growAll();
+  show('vLogin');
+  if(withToast) toast('나갔어요. 다음 친구가 입장하세요 👋');
+}
+
+/* ═════════════════ 교사 ═════════════════ */
+$('modeBtn').addEventListener('click', () => {
+  if(mode === 'student'){
+    if(ME) logout(false);
+    mode = 'teacher';
+    if(auth.currentUser) enterTeacher(); else { show('vTLogin'); $('tPw').value=''; setTimeout(() => $('tPw').focus(), 50); }
+  } else {
+    // 학생 화면으로 갈 때는 교사 로그인을 풀어서, 학생이 교사 모드에 그냥 들어오지 못하게 함
+    mode = 'student'; if(auth.currentUser) signOut(auth).catch(()=>{}); show('vLogin');
+  }
+  $('modeBtn').textContent = mode === 'student' ? '🔒 교사 모드' : '← 학생 화면';
+});
+$('tPw').addEventListener('keydown', e => { if(e.key === 'Enter') teacherLogin(); });
+$('tLoginBtn').addEventListener('click', teacherLogin);
+$('tLogoutBtn').addEventListener('click', async () => { await signOut(auth); mode = 'student'; $('modeBtn').textContent = '🔒 교사 모드'; show('vLogin'); toast('로그아웃했어요'); });
+
+async function teacherLogin(){
+  const pw = $('tPw').value;
+  if(!pw) return toast('비밀번호를 입력하세요');
+  $('tLoginBtn').disabled = true;
+  try{
+    await signInWithEmailAndPassword(auth, TEACHER_EMAIL, pw + PW_SUFFIX);
+    $('tPw').value = '';
+  }catch(e){
+    const c = e.code || '';
+    toast(c.includes('invalid-credential') || c.includes('wrong-password') ? '비밀번호가 틀렸어요' :
+          c.includes('user-not-found') ? '교사 계정을 찾을 수 없어요. firebase-config.js의 이메일을 확인하세요' :
+          c.includes('too-many-requests') ? '여러 번 틀려서 잠시 막혔어요. 잠시 후 다시 시도하세요' : errText(e));
+  }finally{ $('tLoginBtn').disabled = false; }
+}
+
+function enterTeacher(){
+  $('modeBtn').textContent = '← 학생 화면';
+  if(mode !== 'teacher') return;
+  show('vTeacher');
+  if(T.unsubs.length) return renderTeacher();
+  T.unsubs.push(onSnapshot(collection(db, C.students), s => { T.students = s.docs.map(d => ({ sid: d.id, ...d.data() })); renderTeacher(); }, e => toast(errText(e))));
+  T.unsubs.push(onSnapshot(collection(db, C.feedbacks), s => { T.feedbacks = s.docs.map(d => ({ id: d.id, ...d.data() })); renderTeacher(); }, e => toast(errText(e))));
+}
+function stopTeacher(){ T.unsubs.forEach(u => u()); T.unsubs = []; T.students = []; T.feedbacks = []; }
+
+['tCls','tTeam','tFlt'].forEach(id => $(id).addEventListener('change', renderTeacher));
+$('tOpen').addEventListener('change', async e => {
+  const v = e.target.checked;
+  try{ await setDoc(doc(db, C.settings, 'config'), { open: v }, { merge: true }); toast(v ? '학생 제출을 열었어요' : '학생 제출을 잠갔어요'); }
+  catch(err){ e.target.checked = !v; toast(errText(err)); }
+});
+
+// 학생별 집계
+function buildRows(){
+  const min = +CFG.minChars, goal = +CFG.goal, map = new Map();
+  T.students.forEach(s => map.set(s.sid, { sid: s.sid, name: s.name, team: s.team || '-', ...(parseSid(s.sid) || {}), registered: true, sent: [], recv: [] }));
+  T.feedbacks.forEach(f => {
+    if(!map.has(f.toId)) map.set(f.toId, { sid: f.toId, name: f.toName, team: '-', ...(parseSid(f.toId) || {}), registered: false, sent: [], recv: [] });
+    if(!map.has(f.fromId)) map.set(f.fromId, { sid: f.fromId, name: f.fromName, team: '-', ...(parseSid(f.fromId) || {}), registered: false, sent: [], recv: [] });
+    map.get(f.fromId).sent.push(f); map.get(f.toId).recv.push(f);
+  });
+  const by = (a,b) => String(a.date+a.period).localeCompare(String(b.date+b.period));
+  return [...map.values()].map(r => {
+    r.sent.sort(by); r.recv.sort(by);
+    r.valid = r.sent.filter(f => len(f.text) >= min).length;
+    r.ok = r.valid >= goal;
+    r.cl = r.grade ? `${r.grade}-${r.cls}` : '-';
+    return r;
+  }).sort((a,b) => a.sid.localeCompare(b.sid));
+}
+function filtered(rows){
+  const cl = $('tCls').value, tm = $('tTeam').value, onlyNo = $('tFlt').value === 'no';
+  return rows.filter(r => (!cl || r.cl === cl) && (!tm || r.team === tm) && (!onlyNo || !r.ok));
+}
+function sentence(r){ return r.ok ? CFG.sentence : ''; }
+const pf = ok => ok ? '<span class="pf ok">✅ 충족</span>' : '<span class="pf no">미충족</span>';
+
+function renderTeacher(){
+  if(mode !== 'teacher') return;
+  const rows = buildRows();
+  // 반·팀 목록
+  const keepC = $('tCls').value, keepT = $('tTeam').value;
+  const classes = [...new Set(rows.map(r => r.cl).filter(c => c !== '-'))].sort((a,b) => { const [g1,c1]=a.split('-'), [g2,c2]=b.split('-'); return g1-g2 || c1-c2; });
+  $('tCls').innerHTML = '<option value="">전체 반</option>' + classes.map(c => `<option value="${c}">${c.replace('-','학년 ')}반</option>`).join('');
+  if(classes.includes(keepC)) $('tCls').value = keepC;
+  const teams = [...new Set([...CFG.teams, ...rows.map(r => r.team).filter(t => t && t !== '-')])];
+  $('tTeam').innerHTML = '<option value="">전체 팀</option>' + teams.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  if(teams.includes(keepT)) $('tTeam').value = keepT;
+  $('tOpen').checked = !!CFG.open;
+
+  const scope = rows.filter(r => (!$('tCls').value || r.cl === $('tCls').value) && (!$('tTeam').value || r.team === $('tTeam').value));
+  const n = scope.length || 1, ok = scope.filter(r => r.ok).length;
+  const totalFb = scope.reduce((s,r) => s + r.sent.length, 0);
+  $('stats').innerHTML = `
+    <div class="stat"><div class="k">학생 수</div><div class="v">${scope.length}<small>명</small></div></div>
+    <div class="stat"><div class="k">긍정 피드백 충족</div><div class="v">${ok}<small> / ${scope.length} (${Math.round(ok/n*100)}%)</small></div></div>
+    <div class="stat"><div class="k">미충족</div><div class="v">${scope.length - ok}<small>명</small></div></div>
+    <div class="stat"><div class="k">보낸 피드백 합계</div><div class="v">${totalFb}<small>개</small></div></div>`;
+
+  const list = filtered(rows);
+  $('tbody').innerHTML = list.length ? list.map(r => `
+    <tr>
+      <td>${esc(r.sid)}</td><td class="l"><b>${esc(r.name)}</b>${r.registered ? '' : ' <span class="n bad">미입장</span>'}</td><td>${esc(r.team)}</td>
+      <td><b>${r.valid}</b><span class="n" style="color:var(--sub)"> / ${CFG.goal}</span></td><td>${r.recv.length}</td><td>${pf(r.ok)}</td>
+      <td><button type="button" class="mini" data-detail="${esc(r.sid)}">보기</button></td>
+    </tr>`).join('') : `<tr><td colspan="7" class="empty">${$('tFlt').value === 'no' ? '미충족 학생이 없어요 🎉' : '아직 입장한 학생이 없어요.'}</td></tr>`;
+
+  $('ruleBox').innerHTML = `
+    <b>긍정 피드백</b> — 공백 제외 <b>${CFG.minChars}자 이상</b> 피드백을 <b>${CFG.goal}회 이상</b> 보내면 <b>충족</b> (같은 날짜·교시 경기에서 같은 친구에게는 1회만 인정)<br>
+    부적절한 피드백은 상세 보기에서 <b>삭제</b>하면 판정에서 빠져요. 기준·팀·과세특 문장은 <b>⚙️ 설정</b>에서 바꿀 수 있어요.<br>
+    <span style="font-size:13px">‘미입장’ = 친구가 직접 입력해 피드백을 받았지만 아직 앱에 입장하지 않은 학생</span>`;
+  if(!$('mDetail').classList.contains('hidden') && $('mDetail').dataset.sid) openDetail($('mDetail').dataset.sid);
+}
+
+$('tbody').addEventListener('click', e => { const b = e.target.closest('[data-detail]'); if(b) openDetail(b.dataset.detail); });
+function openDetail(sid){
+  const r = buildRows().find(x => x.sid === sid); if(!r) return closeModal('mDetail');
+  const min = +CFG.minChars;
+  const tags = arr => (arr || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const fb = (arr, dir) => arr.map(f => `
+    <div class="it"><div class="h"><span><b>${dir === 'to' ? '→ ' + esc(f.toName) + ' (' + esc(f.toId) + ')' : '← ' + esc(f.fromName) + ' (' + esc(f.fromId) + ')'}</b> · ${esc(when(f.date, f.period))} 경기</span>
+      <button type="button" class="mini danger" data-del="${esc(f.id)}">삭제</button></div>
+      <div>${tags(f.areas)}</div><p>${esc(f.text)} <span class="n ${len(f.text) < min ? 'bad' : ''}">(${len(f.text)}자)</span></p></div>`).join('') || '<div class="empty" style="padding:8px">없음</div>';
+  $('dHead').innerHTML = `<h2>${esc(r.sid)} ${esc(r.name)}</h2><div class="hint">${r.grade ? r.grade+'학년 '+r.cls+'반 '+r.no+'번 · ' : ''}${esc(r.team)}</div><div style="margin-top:6px">${pf(r.ok)} <span class="hint">인정 ${r.valid} / ${CFG.goal}회</span></div>`;
+  $('dBody').innerHTML = `
+    <div class="sec"><h4>👏 보낸 긍정 피드백 (${r.sent.length})</h4>${fb(r.sent, 'to')}</div>
+    <div class="sec"><h4>💌 받은 긍정 피드백 (${r.recv.length})</h4>${fb(r.recv, 'from')}</div>
+    <div class="sec"><h4>📝 과세특 문장</h4><div class="sent">${esc(sentence(r)) || '<span class="hint">미충족이라 문장이 없어요</span>'}</div></div>
+    ${r.registered ? `<div class="sec"><button type="button" class="danger" data-delstu="${esc(r.sid)}">학생 등록 삭제 (학번·이름을 잘못 입력한 경우)</button></div>` : ''}`;
+  $('mDetail').dataset.sid = sid;
+  $('mDetail').classList.remove('hidden');
+}
+$('dBody').addEventListener('click', async e => {
+  const d = e.target.closest('[data-del]'), s = e.target.closest('[data-delstu]');
+  try{
+    if(d && confirm('이 피드백을 삭제할까요? 되돌릴 수 없어요.')){ await deleteDoc(doc(db, C.feedbacks, d.dataset.del)); toast('삭제했어요'); }
+    if(s && confirm('이 학생 등록을 삭제할까요?\n보낸 피드백 기록은 남아 있어요. 학생이 올바른 학번으로 다시 입장하면 돼요.')){ await deleteDoc(doc(db, C.students, s.dataset.delstu)); closeModal('mDetail'); toast('학생 등록을 삭제했어요'); }
+  }catch(err){ toast(errText(err)); }
+});
+function closeModal(id){ $(id).classList.add('hidden'); if(id === 'mDetail') delete $('mDetail').dataset.sid; }
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m || e.target.hasAttribute('data-close')) closeModal(m.id); });
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => closeModal(m.id)); });
+
+// 설정
+$('setBtn').addEventListener('click', () => {
+  $('sTeams').value = CFG.teams.join(', '); $('sMin').value = CFG.minChars; $('sGoal').value = CFG.goal;
+  $('sPeriods').value = CFG.periods; $('sSentence').value = CFG.sentence;
+  $('mSet').classList.remove('hidden'); autoGrow($('sSentence'));
+});
+$('sSave').addEventListener('click', async () => {
+  const teams = $('sTeams').value.split(',').map(s => s.trim()).filter(Boolean);
+  const minChars = parseInt($('sMin').value, 10), goal = parseInt($('sGoal').value, 10), periods = parseInt($('sPeriods').value, 10);
+  if(!teams.length) return toast('팀을 하나 이상 입력하세요');
+  if(!(minChars >= 1 && minChars <= 200) || !(goal >= 1 && goal <= 20) || !(periods >= 1 && periods <= 10)) return toast('숫자를 확인하세요');
+  try{
+    await setDoc(doc(db, C.settings, 'config'), { teams, minChars, goal, periods, sentence: $('sSentence').value.trim() }, { merge: true });
+    closeModal('mSet'); toast('설정을 저장했어요');
+  }catch(e){ toast(errText(e)); }
+});
+
+// 엑셀 다운로드 (결과 + 전체 피드백 기록 2개 시트)
+$('xlsBtn').addEventListener('click', async () => {
+  const rows = filtered(buildRows()), min = +CFG.minChars;
+  const sids = new Set(rows.map(r => r.sid));
+  const res = rows.map(r => ({ 학번: r.sid, 학년: r.grade || '', 반: r.cls || '', 번호: r.no || '', 이름: r.name, 팀: r.team,
+    '인정 피드백 수': r.valid, '보낸 피드백 수': r.sent.length, '받은 피드백 수': r.recv.length, 판정: r.ok ? '충족' : '미충족', 과세특문장: sentence(r) }));
+  const logs = T.feedbacks.filter(f => sids.has(f.fromId) || sids.has(f.toId))
+    .sort((a,b) => String(a.date+a.period+a.fromId).localeCompare(String(b.date+b.period+b.fromId)))
+    .map(f => ({ 날짜: f.date, 교시: f.period + '교시', '보낸 학번': f.fromId, '보낸 이름': f.fromName, '받은 학번': f.toId, '받은 이름': f.toName,
+      피드백영역: (f.areas || []).join(', '), 내용: f.text, '글자 수(공백 제외)': len(f.text), 인정: len(f.text) >= min ? 'O' : 'X' }));
+  const cl = $('tCls').value ? $('tCls').value + '반' : '전체';
+  const name = `얼티미트_긍정피드백_${cl}_${today()}`;
+  try{
+    const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(res.length ? res : [{ 안내: '학생 없음' }]), '평가결과');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logs.length ? logs : [{ 안내: '기록 없음' }]), '피드백기록');
+    XLSX.writeFile(wb, name + '.xlsx');
+  }catch(e){
+    // 엑셀 라이브러리를 못 불러오면 CSV로 대신 저장
+    const cell = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+    const head = Object.keys(res[0] || { 학번: '' });
+    const csv = '﻿' + [head, ...res.map(r => head.map(h => r[h]))].map(r => r.map(cell).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('엑셀 대신 CSV로 저장했어요 (엑셀에서 열 수 있어요)');
+  }
+});
+
+// 과세특 복사 (학번·이름·문장, 엑셀에 바로 붙여넣기)
+$('copyBtn').addEventListener('click', () => {
+  const text = filtered(buildRows()).map(r => `${r.sid}\t${r.name}\t${sentence(r)}`).join('\n');
+  const done = () => toast('과세특 문장을 복사했어요 (학번·이름·문장)');
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); };
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(done).catch(fallback) : fallback();
+});
+
+hardenAll();
+</script>
+</body>
+</html>
