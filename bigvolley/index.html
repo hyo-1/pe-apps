@@ -132,6 +132,17 @@ main { max-width: 1024px; margin: 0 auto; padding: 20px 14px calc(80px + env(saf
 .sched-save-btn:disabled { opacity: 0.6; cursor: default; }
 .sched-save-btn.done { background: var(--green-text); }
 
+/* 대진표 카드 안 점수 입력 (교사 모드) */
+.score-edit { display: grid; grid-template-columns: 18px 1fr 1fr; gap: 4px; padding: 6px 8px; background: #f8fafc; border-top: 1px solid var(--border); align-items: center; }
+.se-team { font-size: 10px; font-weight: 800; color: var(--ink-sub); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-lbl { font-size: 11px; font-weight: 800; color: var(--ink-sub); text-align: center; }
+.sc-in { width: 100%; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 2px; font-size: 14px; font-weight: 800; text-align: center; color: var(--ink); -webkit-appearance: none; -moz-appearance: textfield; }
+.sc-in::-webkit-outer-spin-button, .sc-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sc-in:focus { outline: none; border-color: var(--neon-green); box-shadow: 0 0 0 2px rgba(22,193,114,0.2); }
+.se-sum { font-size: 15px; font-weight: 900; color: var(--green-text); text-align: center; }
+.score-save-btn { grid-column: 1 / -1; margin-top: 2px; min-height: 32px; border: none; border-radius: 7px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 800; }
+.score-save-btn:disabled { opacity: .6; }
+
 /* ---------- 설정 마법사 ---------- */
 .wizard-steps { display:flex; align-items:center; gap:0; margin-bottom:14px; }
 .wstep { display:flex; align-items:center; gap:6px; flex:1; }
@@ -386,7 +397,6 @@ footer {
   </div>
   <nav class="tabs">
     <button data-tab="bracket" class="tab-btn">🏆 대진표</button>
-    <button data-tab="score" class="tab-btn">📝 점수입력</button>
     <button data-tab="timer" class="tab-btn">⏱ 타이머</button>
     <button data-tab="rules" class="tab-btn">📖 규칙집</button>
   </nav>
@@ -445,59 +455,6 @@ footer {
     </div>
   </section>
 
-  <!-- ===== 2. 점수입력 탭 ===== -->
-  <section id="tab-score" class="tab-panel hidden">
-    <h2 class="section-title"><span class="dot">●</span> 경기 점수 입력</h2>
-
-    <div class="card">
-      <label class="field-label">경기 선택</label>
-      <div class="select-wrap">
-        <select id="matchSelect"></select>
-      </div>
-    </div>
-
-    <div id="scoreFormArea" class="hidden">
-      <div class="team-summary">
-        <div class="team-box t1">
-          <p class="label">TEAM 1</p>
-          <p class="name" id="t1Name">-</p>
-          <p class="total" id="t1Total">0</p>
-        </div>
-        <div class="team-box t2">
-          <p class="label">TEAM 2</p>
-          <p class="name" id="t2Name">-</p>
-          <p class="total" id="t2Total">0</p>
-        </div>
-      </div>
-
-      <div class="card">
-        <p class="quarter-card-title">🙋‍♂️ 남학생 점수</p>
-        <div class="quarter-grid">
-          <input type="number" min="0" inputmode="numeric" id="m_t1" placeholder="Team1 점수" class="score-input pt-input">
-          <input type="number" min="0" inputmode="numeric" id="m_t2" placeholder="Team2 점수" class="score-input pt-input">
-        </div>
-      </div>
-      <div class="card">
-        <p class="quarter-card-title">🙋‍♀️ 여학생 점수</p>
-        <div class="quarter-grid">
-          <input type="number" min="0" inputmode="numeric" id="f_t1" placeholder="Team1 점수" class="score-input pt-input">
-          <input type="number" min="0" inputmode="numeric" id="f_t2" placeholder="Team2 점수" class="score-input pt-input">
-        </div>
-      </div>
-
-      <button id="saveScoreBtn" class="btn-save hidden">💾 점수 저장하기</button>
-      <p id="saveStatus"></p>
-
-      <div id="advanceArea" class="advance-area hidden">
-        <p id="advanceMsg">🏅 승리팀을 다음 라운드로 진출시키기</p>
-        <div class="btn-row" id="advanceBtns">
-          <button id="advanceT1" class="btn-team1">Team1 승리</button>
-          <button id="advanceT2" class="btn-team2">Team2 승리</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ===== 3. 타이머 탭 ===== -->
   <section id="tab-timer" class="tab-panel hidden">
     <h2 class="section-title"><span class="dot">●</span> 경기 타이머</h2>
@@ -530,7 +487,7 @@ footer {
         <p class="rules-card-title">경기 진행 메모</p>
         <ul>
           <li>남학생 점수 + 여학생 점수 합산이 최종 스코어로 반영됩니다.</li>
-          <li>승부 결과는 교사 모드에서만 다음 라운드로 반영할 수 있습니다.</li>
+          <li>점수 입력과 승부 결과는 교사 모드에서 대진표 카드에 바로 입력합니다.</li>
         </ul>
       </div>
     </div>
@@ -621,7 +578,6 @@ let isTeacherMode = false;
 let matches = {};        // Firebase에서 받은 원본 { '1_1': {...}, ... }
 let loaded = false;
 let wizardMode = null;   // null | 1 | 2  (교사가 설정 마법사를 열어 둔 상태)
-let scoreDirty = false;  // 점수입력 탭에 저장 안 한 값이 있는지
 
 let db, auth, MATCHES_PATH;
 try {
@@ -699,8 +655,6 @@ onValue(matchesRef(), snap => {
 
 function renderAll() {
   renderBracket();
-  populateMatchSelect();
-  refreshScoreForm();
   updateView();
 }
 
@@ -940,11 +894,11 @@ function renderBracket() {
 
   // 실시간 갱신 때 교사가 입력 중이던 일정 값/포커스/스크롤 위치 보존
   const typed = {};
-  document.querySelectorAll('.sched-in').forEach(el => {
+  document.querySelectorAll('.sched-in, .sc-in').forEach(el => {
     if (el.dataset.dirty === '1') typed[el.dataset.id + '|' + el.dataset.field] = el.value;
   });
   const ae = document.activeElement;
-  const focusKey = (ae && ae.classList && ae.classList.contains('sched-in')) ? ae.dataset.id + '|' + ae.dataset.field : null;
+  const focusKey = (ae && ae.classList && (ae.classList.contains('sched-in') || ae.classList.contains('sc-in'))) ? ae.dataset.id + '|' + ae.dataset.field : null;
   const scrolls = Array.from(document.querySelectorAll('.round-scroll')).map(s => s.scrollLeft);
 
   grid.innerHTML = '';
@@ -983,11 +937,12 @@ function renderBracket() {
   if (finals.length) makeRow(finalsTitles, finals);
 
   // 복원
-  document.querySelectorAll('.sched-in').forEach(el => {
+  document.querySelectorAll('.sched-in, .sc-in').forEach(el => {
     const key = el.dataset.id + '|' + el.dataset.field;
     if (key in typed) { el.value = typed[key]; el.dataset.dirty = '1'; }
     if (key === focusKey) el.focus({ preventScroll: true });
   });
+  document.querySelectorAll('.score-edit').forEach(updateCardTotals);
   document.querySelectorAll('.round-scroll').forEach((s, i) => { if (scrolls[i]) s.scrollLeft = scrolls[i]; });
 
   if (!$('tab-bracket').classList.contains('hidden')) centerBracketRows();
@@ -1029,6 +984,22 @@ function buildMatchCard(m) {
     </div>
   `;
 
+  if (isTeacherMode && m.team1 && m.team2) {
+    const v = k => isBlank(m[k]) ? '' : m[k];
+    const inp = k => `<input type="number" min="0" inputmode="numeric" class="sc-in" data-id="${m.id}" data-field="${k}" value="${v(k)}">`;
+    const se = document.createElement('div');
+    se.className = 'score-edit';
+    se.dataset.id = m.id;
+    se.innerHTML = `
+      <span></span><span class="se-team">${esc(m.team1)}</span><span class="se-team">${esc(m.team2)}</span>
+      <span class="se-lbl">남</span>${inp('m_t1')}${inp('m_t2')}
+      <span class="se-lbl">여</span>${inp('f_t1')}${inp('f_t2')}
+      <span class="se-lbl">합</span><span class="se-sum" data-t="t1">-</span><span class="se-sum" data-t="t2">-</span>
+      <button class="score-save-btn" data-id="${m.id}">💾 점수 저장</button>
+    `;
+    card.appendChild(se);
+  }
+
   if (isTeacherMode) {
     const schedRow = document.createElement('div');
     schedRow.className = 'sched-edit-row';
@@ -1061,8 +1032,26 @@ function buildMatchCard(m) {
 
 /* 대진표 카드 버튼들 */
 document.addEventListener('input', e => {
-  if (e.target.classList && e.target.classList.contains('sched-in')) e.target.dataset.dirty = '1';
+  const t = e.target;
+  if (!t.classList) return;
+  if (t.classList.contains('sched-in')) t.dataset.dirty = '1';
+  if (t.classList.contains('sc-in')) {
+    t.dataset.dirty = '1';
+    updateCardTotals(t.closest('.score-edit'));
+  }
 });
+
+/* 카드 안 남+여 합계 즉시 계산 */
+function updateCardTotals(se) {
+  if (!se) return;
+  ['t1', 't2'].forEach(t => {
+    const a = se.querySelector(`[data-field="m_${t}"]`).value, b = se.querySelector(`[data-field="f_${t}"]`).value;
+    se.querySelector(`.se-sum[data-t="${t}"]`).textContent = (a === '' && b === '') ? '-' : (Number(a) || 0) + (Number(b) || 0);
+  });
+}
+function cardHasUnsavedScore(id) {
+  return Array.from(document.querySelectorAll(`.sc-in[data-id="${id}"]`)).some(el => el.dataset.dirty === '1');
+}
 
 document.addEventListener('click', async e => {
   const advBtn = e.target.closest('.quick-advance');
@@ -1070,6 +1059,7 @@ document.addEventListener('click', async e => {
     const id = advBtn.dataset.id;
     const winner = (matches[id] || {})['team' + advBtn.dataset.slot];
     if (!winner) return;
+    if (cardHasUnsavedScore(id)) { alert('저장하지 않은 점수가 있습니다.\n먼저 [💾 점수 저장]을 눌러 주세요.'); return; }
     if (!confirmWinnerVsScore(id, winner)) return;
     advanceWinner(id, winner);
     return;
@@ -1081,6 +1071,30 @@ document.addEventListener('click', async e => {
     const w = (matches[id] || {}).winner;
     if (!confirm('"' + w + '" 진출을 취소할까요?\n취소하면 다음 라운드 배정도 함께 지워집니다.')) return;
     cancelAdvance(id);
+    return;
+  }
+
+  const scoreBtn = e.target.closest('.score-save-btn');
+  if (scoreBtn) {
+    const id = scoreBtn.dataset.id;
+    const ins = document.querySelectorAll(`.sc-in[data-id="${id}"]`);
+    const data = {};
+    ins.forEach(el => {
+      const v = el.value.trim();
+      data[el.dataset.field] = v === '' ? '' : Math.max(0, Number(v) || 0);
+    });
+    scoreBtn.textContent = '저장 중...';
+    scoreBtn.disabled = true;
+    try {
+      ins.forEach(el => { el.dataset.dirty = ''; });
+      await update(ref(db, MATCHES_PATH + '/' + id), data);
+      toast('✓ 점수 저장됨');
+    } catch (err) {
+      ins.forEach(el => { el.dataset.dirty = '1'; });
+      alert('점수 저장 실패: ' + err.message);
+      scoreBtn.textContent = '💾 점수 저장';
+      scoreBtn.disabled = false;
+    }
     return;
   }
 
@@ -1162,100 +1176,6 @@ async function cancelAdvance(id) {
   } catch (err) {
     alert('취소 실패: ' + err.message);
   }
-}
-
-/* =========================================================
-   점수 입력 탭
-========================================================= */
-const matchSelect = $('matchSelect');
-const PT_KEYS = ['m_t1', 'f_t1', 'm_t2', 'f_t2'];
-
-function populateMatchSelect() {
-  const prev = matchSelect.value;
-  matchSelect.innerHTML = '<option value="">경기를 선택하세요</option>';
-  matchList().forEach(m => {
-    if (!m.team1 || !m.team2) return;
-    const opt = document.createElement('option');
-    opt.value = m.id;
-    opt.textContent = `[${ROUND_LABELS[m.round]}] ${m.team1} vs ${m.team2}` + (m.winner ? ' ✓' : '');
-    matchSelect.appendChild(opt);
-  });
-  if (prev && matchSelect.querySelector(`option[value="${prev}"]`)) matchSelect.value = prev;
-}
-
-function refreshScoreForm() {
-  const formArea = $('scoreFormArea');
-  const id = matchSelect.value;
-  const m = id && matches[id];
-  if (!m || !m.team1 || !m.team2) { formArea.classList.add('hidden'); return; }
-  formArea.classList.remove('hidden');
-  $('t1Name').textContent = m.team1;
-  $('t2Name').textContent = m.team2;
-
-  if (!scoreDirty) {
-    PT_KEYS.forEach(k => { $(k).value = isBlank(m[k]) ? '' : m[k]; });
-  }
-  updateLiveTotal();
-
-  document.querySelectorAll('.pt-input').forEach(el => el.disabled = !isTeacherMode);
-  $('saveScoreBtn').classList.toggle('hidden', !isTeacherMode);
-
-  const adv = $('advanceArea');
-  adv.classList.toggle('hidden', !isTeacherMode);
-  if (m.winner) {
-    $('advanceMsg').innerHTML = `<span class="advance-done">✓ ${esc(m.winner)} 승리 처리 완료</span><br><span style="font-size:11px;color:var(--ink-sub);font-weight:600;">취소는 대진표 카드의 ↩ 취소 버튼으로 할 수 있어요.</span>`;
-    $('advanceBtns').classList.add('hidden');
-  } else {
-    $('advanceMsg').textContent = '🏅 승리팀을 다음 라운드로 진출시키기';
-    $('advanceBtns').classList.remove('hidden');
-    $('advanceT1').textContent = m.team1 + ' 승리';
-    $('advanceT2').textContent = m.team2 + ' 승리';
-  }
-}
-
-matchSelect.addEventListener('change', () => {
-  scoreDirty = false;
-  $('saveStatus').textContent = '';
-  refreshScoreForm();
-});
-
-document.querySelectorAll('.pt-input').forEach(el => {
-  el.addEventListener('input', () => { scoreDirty = true; updateLiveTotal(); });
-});
-function updateLiveTotal() {
-  const sum = keys => keys.reduce((s, k) => s + (Number($(k).value) || 0), 0);
-  $('t1Total').textContent = sum(['m_t1', 'f_t1']);
-  $('t2Total').textContent = sum(['m_t2', 'f_t2']);
-}
-
-$('saveScoreBtn').addEventListener('click', async () => {
-  const id = matchSelect.value;
-  if (!id) return;
-  const data = {};
-  PT_KEYS.forEach(k => {
-    const v = $(k).value.trim();
-    data[k] = v === '' ? '' : Math.max(0, Number(v) || 0);
-  });
-  const statusEl = $('saveStatus');
-  statusEl.textContent = '저장 중...';
-  try {
-    await update(ref(db, MATCHES_PATH + '/' + id), data);
-    scoreDirty = false;
-    statusEl.textContent = '✓ 저장 완료 (' + new Date().toLocaleTimeString() + ')';
-  } catch (err) {
-    statusEl.textContent = '저장 실패: ' + err.message;
-  }
-});
-
-$('advanceT1').addEventListener('click', () => advanceFromForm(1));
-$('advanceT2').addEventListener('click', () => advanceFromForm(2));
-function advanceFromForm(slot) {
-  const id = matchSelect.value;
-  if (!id || !matches[id]) return;
-  if (scoreDirty) { alert('저장하지 않은 점수가 있습니다.\n먼저 [점수 저장하기]를 눌러 주세요.'); return; }
-  const winner = matches[id]['team' + slot];
-  if (!confirmWinnerVsScore(id, winner)) return;
-  advanceWinner(id, winner);
 }
 
 /* =========================================================
