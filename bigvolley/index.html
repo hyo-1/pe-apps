@@ -378,6 +378,63 @@ footer {
 #toast { position: fixed; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(16,29,58,0.92); color: #fff; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 999px; z-index: 70; opacity: 0; pointer-events: none; transition: opacity .2s; white-space: nowrap; }
 #toast.show { opacity: 1; }
 </style>
+<style id="theme">
+:root {
+  --bg:#f2f8ff; --border:#d6e6fb; --surface-sunken:#f4f9ff;
+  --a1:#2563eb; --a2:#38bdf8; --a-soft:#e8f1ff; --a-ink:#1d4ed8;
+  --hdr:#ffffff; --hdr-ink:#0b2a5b; --hdr-sub:#5b7aa8; --logo:linear-gradient(135deg,#38bdf8,#2563eb);
+  --toggle-bg:#f2f8ff; --toggle-border:#d6e6fb;
+  --tab-bg:#eef5ff; --tab-ink:#5b7aa8; --tab-active-bg:#2563eb; --tab-active-ink:#fff;
+  --round-bg:#2563eb; --round-third-bg:#7aa7e8;
+  --card-border:#d6e6fb; --win-bg:#2563eb; --win-ink:#ffffff; --vs-bg:#93c5fd; --hdr-shadow:0 2px 12px rgba(37,99,235,.08);
+}
+
+/* ===== 파랑 계열 테마 + 대진표 가독성 ===== */
+:root { --neon-green: var(--a1); --green-text: var(--a-ink); --blue: var(--a1); --rose: #64748b; --amber: var(--a2); }
+body { background: var(--bg); }
+header { background: var(--hdr); border-bottom: none; box-shadow: var(--hdr-shadow); }
+.title-main { color: var(--hdr-ink); font-size: 17px; }
+.title-sub { color: var(--hdr-sub); }
+.logo-box { background: var(--logo); }
+#modeToggle { background: var(--toggle-bg); color: var(--hdr-ink); border-color: var(--toggle-border); }
+#modeToggle.active-glow { box-shadow: 0 0 0 2px var(--a2); border-color: var(--a2); }
+.tab-btn { background: var(--tab-bg); color: var(--tab-ink); }
+.tab-btn.tab-active { background: var(--tab-active-bg); color: var(--tab-active-ink); box-shadow: 0 2px 8px rgba(15,40,90,.15); }
+.dot { color: var(--a1); }
+.round-title { background: var(--round-bg) !important; color: #fff; font-size: 12px; padding: 5px 16px; letter-spacing: .5px; }
+.round-title-third { background: var(--round-third-bg) !important; }
+.round-scroll::-webkit-scrollbar-thumb { background: var(--a2); }
+.match-card, .match-card-final, .match-card-third { width: 164px; background: var(--surface); border: 1.5px solid var(--card-border); border-radius: 12px; box-shadow: 0 2px 8px rgba(30,64,175,.07); }
+.match-card-final { border: 2.5px solid var(--a1); box-shadow: 0 4px 16px rgba(37,99,235,.22); }
+.match-card-third { border: 2px solid var(--a2); }
+.match-team { padding: 10px 12px; }
+.match-team .name { font-size: 15px; font-weight: 800; max-width: 104px; }
+.match-team .score { font-size: 18px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+.match-team.winner { background: var(--win-bg); box-shadow: none; }
+.match-team.winner .name, .match-team.winner .score { color: var(--win-ink); }
+.match-team.loser .name, .match-team.loser .score { color: #a6b2c5; font-weight: 600; }
+.vs-row { background: var(--surface-sunken); }
+.vs-badge { background: var(--vs-bg); }
+.winner-badge { background: var(--a-soft); color: var(--a-ink); }
+.btn-team1, .btn-team2 { background: var(--a-soft); border: 1px solid var(--a1); color: var(--a-ink); }
+.cancel-adv-btn { border-color: #94a3b8; color: #64748b; }
+.sched-save-btn, .score-save-btn, .modal-confirm, #timerStart { background: var(--a1); }
+.sc-in:focus, .sched-in:focus { border-color: var(--a2); box-shadow: 0 0 0 2px rgba(56,189,248,.25); }
+.se-sum { color: var(--a-ink); }
+.btn-save, .wstep.active .wstep-num { background: var(--round-bg); }
+.wstep.done .wstep-num { background: var(--a1); }
+#timerDisplay { color: var(--a-ink); }
+#timerPause { background: var(--a2); }
+.rules-card-title { color: var(--a-ink); }
+.conn-badge.on { color: var(--a-ink); border-color: var(--a2); background: var(--a-soft); }
+
+/* 휴대폰: 카드 2개씩 두 줄 (옆으로 넘기지 않고 한눈에) / 넓은 화면: 한 줄 */
+.round-scroll { overflow: visible; padding-bottom: 0; }
+.round-matches { flex-wrap: wrap; width: 100%; min-width: 0; justify-content: center !important; padding: 0 2px; gap: 8px; }
+.match-card, .match-card-final, .match-card-third { width: calc(50% - 4px); max-width: 220px; }
+@media (min-width: 760px) { .match-card, .match-card-final, .match-card-third { width: 200px; } }
+.match-team .name { max-width: none; }
+</style>
 </head>
 <body>
 
@@ -970,7 +1027,7 @@ function buildMatchCard(m) {
     : '<span style="color:#cbd5e1">일정 미정</span>';
 
   card.innerHTML = `
-    <div class="match-team ${team1Win ? 'winner' : ''}">
+    <div class="match-team ${team1Win ? 'winner' : (team2Win ? 'loser' : '')}">
       <span class="name">${esc(m.team1) || '미정'}</span>
       <span class="score">${t1 !== null ? t1 : '-'}</span>
     </div>
@@ -978,7 +1035,7 @@ function buildMatchCard(m) {
       <span class="vs-badge">VS</span>
       <span class="match-schedule">${scheduleHtml}</span>
     </div>
-    <div class="match-team ${team2Win ? 'winner' : ''}">
+    <div class="match-team ${team2Win ? 'winner' : (team1Win ? 'loser' : '')}">
       <span class="name">${esc(m.team2) || '미정'}</span>
       <span class="score">${t2 !== null ? t2 : '-'}</span>
     </div>
