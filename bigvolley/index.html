@@ -622,7 +622,7 @@ header { background: var(--hdr); border-bottom: none; box-shadow: var(--hdr-shad
 <!-- ===== 규칙집 사진 크게 보기 ===== -->
 <div id="zoomViewer" class="hidden" role="dialog" aria-label="규칙 사진 크게 보기">
   <div id="zoomScroll"><img id="zoomImg" alt=""></div>
-  <p class="zoom-tip" id="zoomTip">두 손가락으로 벌리거나 두 번 탭하면 확대돼요</p>
+  <p class="zoom-tip" id="zoomTip">두 손가락으로 확대 · 두 번 탭 · 아래로 쓸어내리면 닫기</p>
   <div class="zoom-bar">
     <button id="zoomOut" aria-label="축소">−</button>
     <span id="zoomPct">100%</span>
@@ -1514,30 +1514,78 @@ $('zoomIn').addEventListener('click', () => setZoom(zScale * 1.5));
 $('zoomOut').addEventListener('click', () => setZoom(zScale / 1.5));
 document.addEventListener('keydown', e => { if (zOpen && e.key === 'Escape') closeZoom(); });
 
-// 두 손가락 확대/축소
+// 터치 동작: 두 손가락 확대(손 떼도 유지) · 두 번 탭 확대/원래대로 · 확대 안 했을 때 아래로 쓸어내리면 닫기
+let g = null;          // 현재 터치 동작
 let pinch = null;
+let lastTap = 0;
 const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+function resetSwipe(animate) {
+  zi.style.transition = animate ? 'transform .2s ease' : '';
+  zi.style.transform = '';
+  zv.style.transition = animate ? 'background .2s ease' : '';
+  zv.style.background = '';
+}
 zs.addEventListener('touchstart', e => {
-  if (e.touches.length === 2) pinch = { d: dist(e.touches[0], e.touches[1]), s: zScale };
+  if (!g) {
+    const t = e.touches[0];
+    g = { x: t.clientX, y: t.clientY, t: Date.now(), multi: false, moved: false, dy: 0,
+          canSwipe: zScale <= 1.01 && zs.scrollTop <= 0, swiping: false };
+  }
+  if (e.touches.length >= 2) {
+    g.multi = true;
+    if (g.swiping) { g.swiping = false; resetSwipe(true); }
+    pinch = { d: dist(e.touches[0], e.touches[1]), s: zScale };
+  }
 }, { passive: true });
+
 zs.addEventListener('touchmove', e => {
-  if (e.touches.length === 2 && pinch) {
+  if (!g) return;
+  if (e.touches.length >= 2 && pinch) {
     e.preventDefault();
     const [a, b] = e.touches;
     setZoom(pinch.s * dist(a, b) / pinch.d, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+    return;
+  }
+  if (g.multi) return;
+  const t = e.touches[0];
+  const dx = t.clientX - g.x, dy = t.clientY - g.y;
+  if (Math.abs(dx) > 8 || Math.abs(dy) > 8) g.moved = true;
+  if (g.canSwipe && (g.swiping || (dy > 10 && dy > Math.abs(dx)))) {
+    e.preventDefault();
+    g.swiping = true;
+    g.dy = Math.max(0, dy);
+    zi.style.transition = '';
+    zi.style.transform = `translateY(${g.dy}px) scale(${1 - Math.min(g.dy / 1600, 0.12)})`;
+    zv.style.background = `rgba(8,18,40,${0.94 * (1 - Math.min(g.dy / 450, 0.7))})`;
   }
 }, { passive: false });
-zs.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
 
-// 두 번 탭(휴대폰) / 더블클릭(컴퓨터): 1배 ↔ 2.5배
-let lastTap = 0;
 zs.addEventListener('touchend', e => {
-  if (e.changedTouches.length !== 1 || pinch) return;
-  const now = Date.now(), t = e.changedTouches[0];
-  if (now - lastTap < 300) { e.preventDefault(); setZoom(zScale > 1.05 ? 1 : 2.5, t.clientX, t.clientY); lastTap = 0; }
-  else lastTap = now;
+  if (!g) return;
+  if (e.touches.length >= 2) return;
+  if (e.touches.length === 1) { pinch = null; return; }   // 아직 손가락 하나가 남아 있음
+  // 모든 손가락을 뗌 → 동작 끝
+  pinch = null;
+  const done = g; g = null;
+  if (done.swiping) {
+    if (done.dy > 110) { closeZoom(); setTimeout(() => resetSwipe(false), 50); }
+    else resetSwipe(true);
+    return;
+  }
+  // 한 손가락으로 짧게 톡 → 탭 (두 손가락 동작 뒤에는 탭으로 치지 않음)
+  if (!done.multi && !done.moved && Date.now() - done.t < 300) {
+    const now = Date.now(), t = e.changedTouches[0];
+    if (now - lastTap < 320) { e.preventDefault(); setZoom(zScale > 1.05 ? 1 : 2.5, t.clientX, t.clientY); lastTap = 0; }
+    else lastTap = now;
+  } else {
+    lastTap = 0;
+  }
 });
-zs.addEventListener('dblclick', e => setZoom(zScale > 1.05 ? 1 : 2.5, e.clientX, e.clientY));
+zs.addEventListener('touchcancel', () => { g = null; pinch = null; resetSwipe(true); });
+
+let lastTouchAt = 0;
+zs.addEventListener('touchstart', () => { lastTouchAt = Date.now(); }, { passive: true });
+zs.addEventListener('dblclick', e => { if (Date.now() - lastTouchAt < 1000) return; setZoom(zScale > 1.05 ? 1 : 2.5, e.clientX, e.clientY); });
 // 컴퓨터: Ctrl + 마우스 휠
 zs.addEventListener('wheel', e => {
   if (!e.ctrlKey) return;
