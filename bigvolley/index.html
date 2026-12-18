@@ -439,11 +439,13 @@ header { background: var(--hdr); border-bottom: none; box-shadow: var(--hdr-shad
 .round-matches { flex-wrap: nowrap; width: max-content; min-width: 100%; padding: 0 2px; gap: 8px; }
 .match-card, .match-card-final, .match-card-third { width: calc((100vw - 48px) / 2); max-width: 220px; }
 @media (min-width: 760px) { .match-card, .match-card-final, .match-card-third { width: 200px; } }
-.scroll-arrow { position: absolute; top: 50%; width: 34px; height: 34px; min-height: 0; padding: 0; border: none; border-radius: 50%;
-  background: #2563eb; color: #fff; font-size: 17px; font-weight: 900; line-height: 1; z-index: 5;
-  display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(37,99,235,.35); }
-.scroll-arrow.right { right: -4px; animation: nudgeR 1.4s ease-in-out infinite; }
-.scroll-arrow.left { left: -4px; animation: nudgeL 1.4s ease-in-out infinite; }
+.scroll-arrow { position: absolute; top: 50%; width: 24px; height: 24px; min-height: 0; padding: 0 0 2px; border: none; border-radius: 50%;
+  background: rgba(37,99,235,.45); color: #fff; font-size: 14px; font-weight: 900; line-height: 1; z-index: 5;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(37,99,235,.15);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.scroll-arrow:active { background: rgba(37,99,235,.7); }
+.scroll-arrow.right { right: 0; animation: nudgeR 1.4s ease-in-out infinite; }
+.scroll-arrow.left { left: 0; animation: nudgeL 1.4s ease-in-out infinite; }
 @keyframes nudgeR { 0%,100% { transform: translate(0,-50%); } 50% { transform: translate(4px,-50%); } }
 @keyframes nudgeL { 0%,100% { transform: translate(0,-50%); } 50% { transform: translate(-4px,-50%); } }
 .scroll-dots { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
