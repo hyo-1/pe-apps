@@ -432,11 +432,23 @@ header { background: var(--hdr); border-bottom: none; box-shadow: var(--hdr-shad
 .rules-card-title { color: var(--a-ink); }
 .conn-badge.on { color: var(--a-ink); border-color: var(--a2); background: var(--a-soft); }
 
-/* 휴대폰: 카드 2개씩 두 줄 (옆으로 넘기지 않고 한눈에) / 넓은 화면: 한 줄 */
-.round-scroll { overflow: visible; padding-bottom: 0; }
-.round-matches { flex-wrap: wrap; width: 100%; min-width: 0; justify-content: center !important; padding: 0 2px; gap: 8px; }
-.match-card, .match-card-final, .match-card-third { width: calc(50% - 4px); max-width: 220px; }
+/* 휴대폰: 4경기 줄(8강·1라운드)은 옆으로 넘겨 보기 + 화살표 표시 / 넓은 화면: 한 줄에 모두 */
+.scroll-shell { position: relative; width: 100%; }
+.round-scroll { overflow-x: auto; padding-bottom: 2px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.round-scroll::-webkit-scrollbar { display: none; }
+.round-matches { flex-wrap: nowrap; width: max-content; min-width: 100%; padding: 0 2px; gap: 8px; }
+.match-card, .match-card-final, .match-card-third { width: calc((100vw - 48px) / 2); max-width: 220px; }
 @media (min-width: 760px) { .match-card, .match-card-final, .match-card-third { width: 200px; } }
+.scroll-arrow { position: absolute; top: 50%; width: 34px; height: 34px; min-height: 0; padding: 0; border: none; border-radius: 50%;
+  background: #2563eb; color: #fff; font-size: 17px; font-weight: 900; line-height: 1; z-index: 5;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(37,99,235,.35); }
+.scroll-arrow.right { right: -4px; animation: nudgeR 1.4s ease-in-out infinite; }
+.scroll-arrow.left { left: -4px; animation: nudgeL 1.4s ease-in-out infinite; }
+@keyframes nudgeR { 0%,100% { transform: translate(0,-50%); } 50% { transform: translate(4px,-50%); } }
+@keyframes nudgeL { 0%,100% { transform: translate(0,-50%); } 50% { transform: translate(-4px,-50%); } }
+.scroll-dots { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+.scroll-dots i { width: 6px; height: 6px; border-radius: 3px; background: #cfe0f7; transition: all .2s; }
+.scroll-dots i.on { width: 16px; background: #2563eb; }
 .match-team .name { max-width: none; }
 .match-team .name.placeholder { color: #a6b2c5 !important; font-size: 12.5px; font-weight: 600; white-space: normal; line-height: 1.3; }
 </style>
@@ -993,7 +1005,23 @@ function renderBracket() {
     matchesRow.className = 'round-matches';
     ms.forEach(m => matchesRow.appendChild(buildMatchCard(m)));
     scrollWrap.appendChild(matchesRow);
-    rowWrap.appendChild(scrollWrap);
+    const shell = document.createElement('div');
+    shell.className = 'scroll-shell';
+    shell.appendChild(scrollWrap);
+    if (ms.length > 2) {
+      scrollWrap.dataset.sync = '1';   // 8강·1라운드는 함께 넘어가서 위아래 연결이 맞도록
+      shell.insertAdjacentHTML('beforeend',
+        '<button class="scroll-arrow left hidden" data-dir="-1" aria-label="왼쪽 경기 보기">‹</button>' +
+        '<button class="scroll-arrow right hidden" data-dir="1" aria-label="오른쪽 경기 보기">›</button>');
+      const dots = document.createElement('div');
+      dots.className = 'scroll-dots hidden';
+      dots.innerHTML = '<i class="on"></i><i></i>';
+      rowWrap.appendChild(shell);
+      rowWrap.appendChild(dots);
+      scrollWrap.addEventListener('scroll', onRowScroll, { passive: true });
+    } else {
+      rowWrap.appendChild(shell);
+    }
     grid.appendChild(rowWrap);
   };
 
@@ -1020,8 +1048,50 @@ function centerBracketRows() {
     const ms = scroll.querySelector('.round-matches');
     if (!ms) return;
     ms.style.justifyContent = (ms.scrollWidth <= scroll.offsetWidth + 1) ? 'center' : 'flex-start';
+    updateScrollUI(scroll);
   });
 }
+
+/* 옆으로 넘기기: 화살표·점 표시 갱신 */
+function updateScrollUI(scroll) {
+  const shell = scroll.parentElement;
+  const left = shell.querySelector('.scroll-arrow.left'), right = shell.querySelector('.scroll-arrow.right');
+  const dots = shell.nextElementSibling && shell.nextElementSibling.classList.contains('scroll-dots') ? shell.nextElementSibling : null;
+  if (!left || !right) return;
+  const max = scroll.scrollWidth - scroll.clientWidth;
+  const scrollable = max > 4;
+  left.classList.toggle('hidden', !scrollable || scroll.scrollLeft <= 4);
+  right.classList.toggle('hidden', !scrollable || scroll.scrollLeft >= max - 4);
+  if (dots) {
+    dots.classList.toggle('hidden', !scrollable);
+    const atEnd = scroll.scrollLeft >= max / 2;
+    dots.children[0].classList.toggle('on', !atEnd);
+    dots.children[1].classList.toggle('on', atEnd);
+  }
+}
+/* 사용자가 직접 넘긴 줄(leader)만 다른 4경기 줄을 따라오게 함 */
+let leaderRow = null;
+function setLeader(e) {
+  const sc = e.target.closest && e.target.closest('.round-scroll[data-sync="1"]');
+  if (sc) leaderRow = sc;
+}
+['touchstart', 'pointerdown', 'wheel'].forEach(ev => document.addEventListener(ev, setLeader, { passive: true }));
+function onRowScroll(e) {
+  const src = e.currentTarget;
+  updateScrollUI(src);
+  if (src !== leaderRow) return;
+  document.querySelectorAll('.round-scroll[data-sync="1"]').forEach(other => {
+    if (other !== src && Math.abs(other.scrollLeft - src.scrollLeft) > 1) { other.scrollLeft = src.scrollLeft; updateScrollUI(other); }
+  });
+}
+document.addEventListener('click', e => {
+  const arrow = e.target.closest('.scroll-arrow');
+  if (!arrow) return;
+  const scroll = arrow.parentElement.querySelector('.round-scroll');
+  leaderRow = scroll;
+  const max = scroll.scrollWidth - scroll.clientWidth;
+  scroll.scrollTo({ left: Number(arrow.dataset.dir) > 0 ? max : 0, behavior: 'smooth' });
+});
 
 /* 빈 자리 안내: "9반·8반 승리팀" 처럼 어느 경기의 승자/패자가 올지 연한 글씨로 표시 */
 function slotSource(id, slot) {
