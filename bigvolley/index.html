@@ -133,9 +133,9 @@ main { max-width: 1024px; margin: 0 auto; padding: 20px 14px calc(80px + env(saf
 .sched-save-btn.done { background: var(--green-text); }
 
 /* 대진표 카드 안 점수 입력 (교사 모드) */
-.score-edit { display: grid; grid-template-columns: 18px 1fr 1fr; gap: 4px; padding: 6px 8px; background: #f8fafc; border-top: 1px solid var(--border); align-items: center; }
+.score-edit { display: grid; grid-template-columns: 40px 1fr 1fr; gap: 4px; padding: 6px 8px; background: #f8fafc; border-top: 1px solid var(--border); align-items: center; }
 .se-team { font-size: 10px; font-weight: 800; color: var(--ink-sub); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.se-lbl { font-size: 11px; font-weight: 800; color: var(--ink-sub); text-align: center; }
+.se-lbl { font-size: 10.5px; font-weight: 800; color: var(--ink-sub); text-align: center; white-space: nowrap; letter-spacing: -.3px; }
 .sc-in { width: 100%; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 2px; font-size: 14px; font-weight: 800; text-align: center; color: var(--ink); -webkit-appearance: none; -moz-appearance: textfield; }
 .sc-in::-webkit-outer-spin-button, .sc-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .sc-in:focus { outline: none; border-color: var(--neon-green); box-shadow: 0 0 0 2px rgba(22,193,114,0.2); }
@@ -567,7 +567,7 @@ header { background: var(--hdr); border-bottom: none; box-shadow: var(--hdr-shad
       <div class="card rules-note">
         <p class="rules-card-title">경기 진행 메모</p>
         <ul>
-          <li>남학생 점수 + 여학생 점수 합산이 최종 스코어로 반영됩니다.</li>
+          <li>여 전반 + 남 전반 + 여 후반 + 남 후반 점수 합계가 최종 스코어로 반영됩니다.</li>
           <li>교사 모드에서 대진표 카드에 점수·일정을 입력하면 자동으로 저장됩니다.</li>
         </ul>
       </div>
@@ -679,13 +679,21 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function isBlank(v) { return v === '' || v === null || v === undefined; }
+/* 쿼터 순서: 여 전반 → 남 전반 → 여 후반 → 남 후반 */
+const QUARTERS = [
+  { key: 'f1', label: '여 전반' }, { key: 'm1', label: '남 전반' },
+  { key: 'f2', label: '여 후반' }, { key: 'm2', label: '남 후반' }
+];
 function teamTotal(m, t) {           // t = 't1' | 't2'
-  const a = m['m_' + t], b = m['f_' + t];
-  if (isBlank(a) && isBlank(b)) return null;
-  return (Number(a) || 0) + (Number(b) || 0);
+  const keys = QUARTERS.map(q => q.key + '_' + t).concat(['m_' + t, 'f_' + t]);  // m_/f_ = 예전 방식 데이터
+  const vals = keys.map(k => m[k]).filter(v => !isBlank(v));
+  if (!vals.length) return null;
+  return vals.reduce((a, v) => a + (Number(v) || 0), 0);
 }
 function emptyMatch(date, time) {
-  return { team1:'', team2:'', m_t1:'', f_t1:'', m_t2:'', f_t2:'', winner:'', date: date || '', time: time || '' };
+  const m = { team1:'', team2:'', winner:'', date: date || '', time: time || '' };
+  QUARTERS.forEach(q => { m[q.key + '_t1'] = ''; m[q.key + '_t2'] = ''; });
+  return m;
 }
 function matchList() {
   return MATCH_SLOTS.filter(s => matches[s.id]).map(s => Object.assign({}, matches[s.id], { id:s.id, round:s.round, matchNum:s.matchNum }));
@@ -1138,8 +1146,7 @@ function buildMatchCard(m) {
     se.dataset.id = m.id;
     se.innerHTML = `
       <span></span><span class="se-team">${esc(m.team1)}</span><span class="se-team">${esc(m.team2)}</span>
-      <span class="se-lbl">남</span>${inp('m_t1')}${inp('m_t2')}
-      <span class="se-lbl">여</span>${inp('f_t1')}${inp('f_t2')}
+      ${QUARTERS.map(q => `<span class="se-lbl">${q.label}</span>${inp(q.key + '_t1')}${inp(q.key + '_t2')}`).join('')}
       <span class="se-lbl">합</span><span class="se-sum" data-t="t1">-</span><span class="se-sum" data-t="t2">-</span>
       ${saveStateHtml(m.id)}
     `;
@@ -1234,7 +1241,7 @@ async function flushCard(id) {
   Object.keys(saveTimers).filter(k => k.startsWith(id + '|')).forEach(k => {
     clearTimeout(saveTimers[k]); delete saveTimers[k];
   });
-  const fields = ['m_t1', 'f_t1', 'm_t2', 'f_t2', 'date', 'time'];
+  const fields = QUARTERS.flatMap(q => [q.key + '_t1', q.key + '_t2']).concat(['date', 'time']);
   await Promise.all(fields.map(f => saveField(id, f)));
   await Promise.all(Object.keys(savingNow).filter(k => k.startsWith(id + '|')).map(k => savingNow[k]));
 }
@@ -1261,12 +1268,12 @@ window.addEventListener('beforeunload', e => {
   if (Object.keys(saveTimers).length || Object.keys(savingNow).length) { e.preventDefault(); e.returnValue = ''; }
 });
 
-/* 카드 안 남+여 합계 즉시 계산 */
+/* 카드 안 4쿼터 합계 즉시 계산 */
 function updateCardTotals(se) {
   if (!se) return;
   ['t1', 't2'].forEach(t => {
-    const a = se.querySelector(`[data-field="m_${t}"]`).value, b = se.querySelector(`[data-field="f_${t}"]`).value;
-    se.querySelector(`.se-sum[data-t="${t}"]`).textContent = (a === '' && b === '') ? '-' : (Number(a) || 0) + (Number(b) || 0);
+    const vals = QUARTERS.map(q => se.querySelector(`[data-field="${q.key}_${t}"]`).value).filter(v => v !== '');
+    se.querySelector(`.se-sum[data-t="${t}"]`).textContent = vals.length ? vals.reduce((a, v) => a + (Number(v) || 0), 0) : '-';
   });
 }
 
