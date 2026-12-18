@@ -434,7 +434,7 @@ header { background: var(--hdr); border-bottom: none; box-shadow: var(--hdr-shad
 
 /* 휴대폰: 4경기 줄(8강·1라운드)은 옆으로 넘겨 보기 + 화살표 표시 / 넓은 화면: 한 줄에 모두 */
 .scroll-shell { position: relative; width: 100%; }
-.round-scroll { overflow-x: auto; padding-bottom: 2px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.round-scroll { overflow-x: auto; padding-bottom: 2px; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .round-scroll::-webkit-scrollbar { display: none; }
 .round-matches { flex-wrap: nowrap; width: max-content; min-width: 100%; padding: 0 2px; gap: 8px; }
 .match-card, .match-card-final, .match-card-third { width: calc((100vw - 48px) / 2); max-width: 220px; }
@@ -1011,7 +1011,6 @@ function renderBracket() {
     shell.className = 'scroll-shell';
     shell.appendChild(scrollWrap);
     if (ms.length > 2) {
-      scrollWrap.dataset.sync = '1';   // 8강·1라운드는 함께 넘어가서 위아래 연결이 맞도록
       shell.insertAdjacentHTML('beforeend',
         '<button class="scroll-arrow left hidden" data-dir="-1" aria-label="왼쪽 경기 보기">‹</button>' +
         '<button class="scroll-arrow right hidden" data-dir="1" aria-label="오른쪽 경기 보기">›</button>');
@@ -1071,26 +1070,12 @@ function updateScrollUI(scroll) {
     dots.children[1].classList.toggle('on', atEnd);
   }
 }
-/* 사용자가 직접 넘긴 줄(leader)만 다른 4경기 줄을 따라오게 함 */
-let leaderRow = null;
-function setLeader(e) {
-  const sc = e.target.closest && e.target.closest('.round-scroll[data-sync="1"]');
-  if (sc) leaderRow = sc;
-}
-['touchstart', 'pointerdown', 'wheel'].forEach(ev => document.addEventListener(ev, setLeader, { passive: true }));
-function onRowScroll(e) {
-  const src = e.currentTarget;
-  updateScrollUI(src);
-  if (src !== leaderRow) return;
-  document.querySelectorAll('.round-scroll[data-sync="1"]').forEach(other => {
-    if (other !== src && Math.abs(other.scrollLeft - src.scrollLeft) > 1) { other.scrollLeft = src.scrollLeft; updateScrollUI(other); }
-  });
-}
+/* 각 줄은 따로 넘어감: 화살표·점 표시만 갱신 */
+function onRowScroll(e) { updateScrollUI(e.currentTarget); }
 document.addEventListener('click', e => {
   const arrow = e.target.closest('.scroll-arrow');
   if (!arrow) return;
   const scroll = arrow.parentElement.querySelector('.round-scroll');
-  leaderRow = scroll;
   const max = scroll.scrollWidth - scroll.clientWidth;
   scroll.scrollTo({ left: Number(arrow.dataset.dir) > 0 ? max : 0, behavior: 'smooth' });
 });
