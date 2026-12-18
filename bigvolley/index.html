@@ -438,6 +438,7 @@ header { background: var(--hdr); border-bottom: none; box-shadow: var(--hdr-shad
 .match-card, .match-card-final, .match-card-third { width: calc(50% - 4px); max-width: 220px; }
 @media (min-width: 760px) { .match-card, .match-card-final, .match-card-third { width: 200px; } }
 .match-team .name { max-width: none; }
+.match-team .name.placeholder { color: #a6b2c5 !important; font-size: 12.5px; font-weight: 600; white-space: normal; line-height: 1.3; }
 </style>
 </head>
 <body>
@@ -1022,6 +1023,28 @@ function centerBracketRows() {
   });
 }
 
+/* 빈 자리 안내: "9반·8반 승리팀" 처럼 어느 경기의 승자/패자가 올지 연한 글씨로 표시 */
+function slotSource(id, slot) {
+  for (const [src, r] of Object.entries(ROUTING)) if (r.next === id && r.slot === slot) return { src, kind: '승리팀' };
+  for (const [src, r] of Object.entries(LOSER_ROUTING)) if (r.next === id && r.slot === slot) return { src, kind: '패배팀' };
+  return null;
+}
+function teamNameHtml(m, slot) {
+  const team = m['team' + slot];
+  if (team) return `<span class="name">${esc(team)}</span>`;
+  const info = slotSource(m.id, slot);
+  let hint = '미정';
+  if (info) {
+    const s = matches[info.src] || {};
+    if (s.team1 && s.team2) hint = `${esc(s.team1)}·${esc(s.team2)} ${info.kind}`;
+    else {
+      const slotInfo = MATCH_SLOTS.find(x => x.id === info.src);
+      hint = `${slotInfo.label} ${info.kind}`;
+    }
+  }
+  return `<span class="name placeholder">${hint}</span>`;
+}
+
 function buildMatchCard(m) {
   const card = document.createElement('div');
   card.className = 'match-card';
@@ -1037,7 +1060,7 @@ function buildMatchCard(m) {
 
   card.innerHTML = `
     <div class="match-team ${team1Win ? 'winner' : (team2Win ? 'loser' : '')}">
-      <span class="name">${esc(m.team1) || '미정'}</span>
+      ${teamNameHtml(m, 1)}
       <span class="score">${t1 !== null ? t1 : '-'}</span>
     </div>
     <div class="vs-row">
@@ -1045,7 +1068,7 @@ function buildMatchCard(m) {
       <span class="match-schedule">${scheduleHtml}</span>
     </div>
     <div class="match-team ${team2Win ? 'winner' : (team1Win ? 'loser' : '')}">
-      <span class="name">${esc(m.team2) || '미정'}</span>
+      ${teamNameHtml(m, 2)}
       <span class="score">${t2 !== null ? t2 : '-'}</span>
     </div>
   `;
